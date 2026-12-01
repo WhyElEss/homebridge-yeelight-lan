@@ -1,5 +1,6 @@
 {
   "name": "homebridge-yeelight-lan",
+  "displayName": "Yeelight LAN",
   "version": "1.0.5",
   "description": "Homebridge plugin for Yeelight lamps over the local network, paced to stay inside the firmware's LAN command budget.",
   "license": "MIT",
