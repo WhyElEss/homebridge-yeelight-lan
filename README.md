@@ -142,6 +142,8 @@ A bare On — a tap, a widget, Siri — wakes a lamp where it was left, unless i
 
 All of it rides in the one `set_scene` that switches the lamp on, and HomeKit is told the values the lamp woke at. A scene that carries its own brightness or colour is left alone.
 
+Adaptive Lighting never switches a lamp on. Its temperature changes reach a lamp that is off only as the temperature to wake at, including the one HAP-NodeJS writes when it restores the schedule after a restart of the bridge.
+
 ### Night mode
 
 Many Yeelight lamps have a night light: the lamp at its dimmest, in a fixed warm amber that no brightness and temperature reproduce. Each lamp is asked once whether it has one. The firmware reports it through `active_mode` or, on bedside lamps, `nl_br`. A lamp that has it gets a **Moonlight** switch.

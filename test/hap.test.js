@@ -237,3 +237,28 @@ test('identify from HomeKit never throws', async () => {
   await sleep(100);
   await t.done();
 });
+
+test('a restart with Adaptive Lighting armed leaves a lamp that is off, off (real HAP)', async () => {
+  // Homebridge publishes the bridge, which loads the saved schedules, before
+  // the platform builds its accessories. configureController then restores
+  // the schedule at once, and HAP writes the curve's temperature in the same
+  // call. On 2026-12-01 every restart woke all three lamps with set_scene.
+  const first = await build({}, { initial: { power: true } });
+  first.light.getCharacteristic(Characteristic.Brightness).iid = 11;
+  first.light.getCharacteristic(Characteristic.ColorTemperature).iid = 14;
+  first.light.getCharacteristic(Characteristic.Brightness).value = 100;
+  await write(first.light.getCharacteristic(Characteristic.CharacteristicValueTransitionControl), ENABLE);
+  const id = first.view.controller.controllerId();
+  const saved = JSON.parse(JSON.stringify(first.view.controller.serialize()));
+  await first.done();
+
+  const t = await build(
+    {},
+    { initial: { power: false, bright: 25, mired: 300, colorMode: 2 } },
+    (accessory) => accessory._accessory.controllerStorage.init([{ type: id, controllerData: { data: saved } }])
+  );
+  await sleep(300);
+  assert.equal(t.view.controller.isAdaptiveLightingActive(), true, 'the schedule is back');
+  assert.deepEqual(t.fake.methods(), [], JSON.stringify(t.fake.wire()));
+  await t.done();
+});
