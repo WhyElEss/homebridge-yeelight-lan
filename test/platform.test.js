@@ -68,10 +68,23 @@ const advert = (port, extra = {}) => ({
   ...extra,
 });
 
+// Whatever a failed test left open is closed here, so the file still exits.
+const cleanup = [];
+test.after(async () => {
+  for (const close of cleanup) await close();
+});
+
 function platformWith(config) {
   const api = fakeApi();
   const platform = new Platform(log, { platform: PLATFORM_NAME, ...config }, api);
+  cleanup.push(() => platform.shutdown());
   return { api, platform };
+}
+
+function newFake(options) {
+  const fake = new FakeLamp(options);
+  cleanup.push(() => fake.close().catch(() => {}));
+  return fake;
 }
 
 test('an advertisement without a support list is ignored, not a crash', () => {
@@ -82,7 +95,7 @@ test('an advertisement without a support list is ignored, not a crash', () => {
 });
 
 test('a lamp found is registered once, named from the config, with its address saved', async () => {
-  const fake = new FakeLamp();
+  const fake = newFake();
   await fake.listen();
   const { api, platform } = platformWith({
     devices: [{ id: '78cb4e', name: 'Main Bedroom', moonlight: false }],
@@ -99,9 +112,9 @@ test('a lamp found is registered once, named from the config, with its address s
 });
 
 test('an announcement from a new address moves the lamp and saves it', async () => {
-  const fake = new FakeLamp();
+  const fake = newFake();
   await fake.listen();
-  const moved = new FakeLamp();
+  const moved = newFake();
   await moved.listen();
   const { api, platform } = platformWith({ devices: [{ id: '78cb4e', moonlight: false }] });
   platform.onAdvertisement(advert(fake.port));
@@ -139,7 +152,7 @@ test('a lamp that cannot be reached is searched for and swept for', async () => 
   const asked = { search: 0, sweep: 0 };
   platform.discovery.search = () => (asked.search += 1);
   platform.discovery.sweep = () => (asked.sweep += 1);
-  const gone = new FakeLamp();
+  const gone = newFake();
   await gone.listen();
   const { port } = gone;
   await gone.close();
@@ -152,7 +165,7 @@ test('a lamp that cannot be reached is searched for and swept for', async () => 
 });
 
 test('a lamp rebuilt from the cache at launch, without waiting for its announcement', async () => {
-  const fake = new FakeLamp({ props: { power: 'on', bright: '70', ct: '2700', hue: '0', sat: '0', color_mode: '2' } });
+  const fake = newFake({ props: { power: 'on', bright: '70', ct: '2700', hue: '0', sat: '0', color_mode: '2' } });
   await fake.listen();
   const { api, platform } = platformWith({ devices: [{ id: '78cb4e', moonlight: false }] });
   const cached = new FakePlatformAccessory('Lamp', hap.uuid.generate('cached'));

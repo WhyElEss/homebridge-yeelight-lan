@@ -62,15 +62,26 @@ async function build(fakeOptions, lampOptions = {}, prepare) {
   if (prepare) prepare(accessory);
   const view = new LampAccessory(api, accessory, made.lamp, log);
   const light = accessory.getService(Service.Lightbulb);
+  let closed = false;
   const done = async () => {
+    if (closed) return;
+    closed = true;
     if (view.controller && view.controller.isAdaptiveLightingActive()) {
       view.controller.disableAdaptiveLighting();
     }
     made.lamp.close();
     await fake.close();
   };
+  open.add(done);
   return { fake, ...made, accessory, view, light, done };
 }
+
+// Whatever a test did not close - because it failed before it could - is
+// closed here, or the open sockets keep the file's process alive for ever.
+const open = new Set();
+test.after(async () => {
+  for (const done of open) await done();
+});
 
 const write = (characteristic, value, context) =>
   characteristic.handleSetRequest(value, undefined, context);
@@ -224,6 +235,20 @@ test('a lamp reporting a temperature beyond what HomeKit accepts is clamped, not
   const t = await build({}, { initial: { power: true } });
   t.lamp.ingest({ ct: '1700' }, { live: true });
   assert.equal(t.light.getCharacteristic(Characteristic.ColorTemperature).value, 500);
+  await t.done();
+});
+
+test('a rename reaches the accessory information too, not only the light', async () => {
+  // As on the Pi on 2026-11-30: renamed Main -> Master Bedroom in the config,
+  // the cache still held the old Name in AccessoryInformation.
+  const t = await build({}, {}, (accessory) => {
+    accessory
+      .getService(Service.AccessoryInformation)
+      .updateCharacteristic(Characteristic.Name, 'Main Bedroom Night Light');
+  });
+  const info = t.accessory.getService(Service.AccessoryInformation);
+  assert.equal(info.getCharacteristic(Characteristic.Name).value, 'Lamp');
+  assert.equal(t.light.getCharacteristic(Characteristic.Name).value, 'Lamp');
   await t.done();
 });
 
