@@ -8,11 +8,13 @@
     "type": "git",
     "url": "git+https://github.com/WhyElEss/homebridge-yeelight-lan.git"
   },
+  "homepage": "https://github.com/WhyElEss/homebridge-yeelight-lan#readme",
   "bugs": {
     "url": "https://github.com/WhyElEss/homebridge-yeelight-lan/issues"
   },
   "keywords": [
     "homebridge-plugin",
+    "supports-hap",
     "homebridge",
     "homekit",
     "yeelight",
@@ -26,7 +28,7 @@
     "config.schema.json"
   ],
   "engines": {
-    "node": "^24.0.0 || ^26.0.0",
+    "node": "^22.0.0 || ^24.0.0 || ^26.0.0",
     "homebridge": "^2.0.0"
   },
   "scripts": {
@@ -37,7 +39,7 @@
   "dependencies": {},
   "devDependencies": {
     "@homebridge/hap-nodejs": "2.3.1",
-    "@types/node": "^24.0.0",
+    "@types/node": "^22.0.0",
     "typescript": "^5.9.0"
   }
 }

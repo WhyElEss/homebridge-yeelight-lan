@@ -6,23 +6,23 @@
   "footerDisplay": "See the [README](https://github.com/WhyElEss/homebridge-yeelight-lan#readme) for what each setting does.",
   "schema": {
     "type": "object",
+    "required": ["name"],
     "properties": {
       "name": {
         "title": "Platform Name",
         "type": "string",
-        "default": "Yeelight",
-        "required": true
+        "default": "Yeelight"
       },
       "devices": {
         "title": "Devices",
         "type": "array",
         "items": {
           "type": "object",
+          "required": ["id"],
           "properties": {
             "id": {
               "title": "Lamp ID",
               "type": "string",
-              "required": true,
               "description": "The full id (0x000000001778cb4e), its last six characters (78cb4e), or model and id (bslamp3-78cb4e)."
             },
             "name": {

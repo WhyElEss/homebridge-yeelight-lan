@@ -6,7 +6,7 @@ It is written around one constraint: the lamp's firmware allows **60 commands pe
 
 ## Requirements
 
-- Homebridge 2, on Node.js 24 or 26.
+- Homebridge 2, on Node.js 22, 24 or 26.
 - Lamps with **LAN Control** switched on in the Yeelight app (device settings, sometimes called Developer Mode).
 - The Homebridge host and the lamps on the same network, with UDP multicast on port 1982 between them. Lamps are found with SSDP and driven over TCP port 55443.
 
@@ -188,7 +188,7 @@ The `Lamp` knows nothing about HAP. The accessory layer calls its `write*` metho
 
 ## Development
 
-There are no runtime dependencies. The checks need Node 24 or 26:
+There are no runtime dependencies. The checks run on Node 22, 24 and 26, and GitHub Actions runs them on all three for every push:
 
 ```bash
 npm ci
