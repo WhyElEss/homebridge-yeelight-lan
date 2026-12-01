@@ -1,0 +1,252 @@
+{
+  "pluginAlias": "YeelightLAN",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Lamps are found on the local network by themselves; nothing here is required. Add a lamp under **Devices** to name it, set how it wakes, or give it an alert switch. Its id is printed in the log when it is found.",
+  "footerDisplay": "See the [README](https://github.com/WhyElEss/homebridge-yeelight-lan#readme) for what each setting does.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Platform Name",
+        "type": "string",
+        "default": "Yeelight",
+        "required": true
+      },
+      "devices": {
+        "title": "Devices",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "title": "Lamp ID",
+              "type": "string",
+              "required": true,
+              "description": "The full id (0x000000001778cb4e), its last six characters (78cb4e), or model and id (bslamp3-78cb4e)."
+            },
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "description": "The name shown in HomeKit. Defaults to model and id, like bslamp3-78cb4e."
+            },
+            "hidden": {
+              "title": "Hide this lamp",
+              "type": "boolean",
+              "description": "Keeps the lamp out of HomeKit without deleting its entry here."
+            },
+            "powerOn": {
+              "type": "object",
+              "properties": {
+                "brightness": {
+                  "title": "Brightness when switched on by hand",
+                  "type": "integer",
+                  "default": 0,
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "A bare On - a tap, a widget, Siri - wakes the lamp at this brightness, in white. 0 leaves it as it was left. A scene carrying its own brightness or colour is left alone."
+                },
+                "kelvin": {
+                  "title": "White when switched on by hand",
+                  "type": "integer",
+                  "default": 0,
+                  "oneOf": [
+                    { "title": "As it was left", "enum": [0] },
+                    { "title": "Warm white - 2700 K", "enum": [2700] },
+                    { "title": "Neutral white - 4000 K", "enum": [4000] },
+                    { "title": "Daylight - 5000 K", "enum": [5000] }
+                  ],
+                  "description": "Used while Adaptive Lighting is not running; while it is, the lamp wakes on the curve. Any value from 1700 to 6500 works in the JSON editor."
+                }
+              }
+            },
+            "moonlight": {
+              "title": "Night mode switch",
+              "type": "boolean",
+              "default": true,
+              "description": "A lamp whose firmware has a night mode gets a switch for it, \"<name> Moonlight\". A lamp without the mode never gets one."
+            },
+            "alert": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "title": "Alert switch",
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Adds \"<name> Alert\": on takes the lamp to the colour below, off puts it back exactly as it was, Adaptive Lighting included."
+                },
+                "hue": {
+                  "title": "Alert hue",
+                  "type": "integer",
+                  "default": 0,
+                  "minimum": 0,
+                  "maximum": 360,
+                  "description": "0 red, 30 orange, 50 yellow, 120 green, 195 cyan, 240 blue, 280 purple, 320 pink"
+                },
+                "saturation": {
+                  "title": "Alert saturation",
+                  "type": "integer",
+                  "default": 100,
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "brightness": {
+                  "title": "Alert brightness",
+                  "type": "integer",
+                  "default": 0,
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "0 keeps the lamp's own brightness, which is also one command less."
+                }
+              }
+            }
+          }
+        }
+      },
+      "connection": {
+        "type": "object",
+        "properties": {
+          "timeout": {
+            "title": "Reply timeout (ms)",
+            "type": "integer",
+            "default": 2000,
+            "minimum": 200,
+            "maximum": 60000
+          },
+          "connectTimeout": {
+            "title": "Connect timeout (ms)",
+            "type": "integer",
+            "default": 5000,
+            "minimum": 500,
+            "maximum": 60000
+          },
+          "recoverWithin": {
+            "title": "Wait for a lamp to come back (ms)",
+            "type": "integer",
+            "default": 15000,
+            "minimum": 0,
+            "maximum": 120000,
+            "description": "How long an unanswered command waits for its lamp to rejoin Wi-Fi before it is sent once more."
+          },
+          "quota": {
+            "title": "Commands per minute",
+            "type": "integer",
+            "default": 55,
+            "minimum": 1,
+            "maximum": 60,
+            "description": "The firmware allows 60 per connection and hangs up past that."
+          },
+          "coalesce": {
+            "title": "Coalescing window (ms)",
+            "type": "integer",
+            "default": 80,
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "keepAlive": {
+            "title": "TCP keep-alive (ms)",
+            "type": "integer",
+            "default": 30000,
+            "minimum": 1000,
+            "maximum": 600000
+          },
+          "staleAfter": {
+            "title": "Cached state lifetime (ms)",
+            "type": "integer",
+            "default": 60000,
+            "minimum": 0,
+            "maximum": 3600000
+          },
+          "echoWindow": {
+            "title": "Echo window (ms)",
+            "type": "integer",
+            "default": 4000,
+            "minimum": 0,
+            "maximum": 60000
+          }
+        }
+      },
+      "transitions": {
+        "type": "object",
+        "properties": {
+          "power": { "title": "Power (ms)", "type": "integer", "default": 400, "minimum": 0, "maximum": 30000 },
+          "brightness": { "title": "Brightness (ms)", "type": "integer", "default": 400, "minimum": 0, "maximum": 30000 },
+          "color": { "title": "Colour (ms)", "type": "integer", "default": 400, "minimum": 0, "maximum": 30000 },
+          "temperature": { "title": "Colour temperature (ms)", "type": "integer", "default": 400, "minimum": 0, "maximum": 30000 }
+        }
+      },
+      "multicast": {
+        "type": "object",
+        "properties": {
+          "interface": {
+            "title": "Multicast interface",
+            "type": "string",
+            "placeholder": "0.0.0.0",
+            "description": "An address of this machine, when discovery picks the wrong network."
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    "name",
+    {
+      "key": "devices",
+      "type": "array",
+      "title": "Devices",
+      "expandable": true,
+      "expanded": true,
+      "items": [
+        "devices[].id",
+        "devices[].name",
+        "devices[].hidden",
+        "devices[].powerOn.brightness",
+        "devices[].powerOn.kelvin",
+        "devices[].moonlight",
+        "devices[].alert.enabled",
+        {
+          "key": "devices[].alert.hue",
+          "condition": { "functionBody": "return !!(model.devices && model.devices[arrayIndices] && model.devices[arrayIndices].alert && model.devices[arrayIndices].alert.enabled);" }
+        },
+        {
+          "key": "devices[].alert.saturation",
+          "condition": { "functionBody": "return !!(model.devices && model.devices[arrayIndices] && model.devices[arrayIndices].alert && model.devices[arrayIndices].alert.enabled);" }
+        },
+        {
+          "key": "devices[].alert.brightness",
+          "condition": { "functionBody": "return !!(model.devices && model.devices[arrayIndices] && model.devices[arrayIndices].alert && model.devices[arrayIndices].alert.enabled);" }
+        }
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Connection",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "connection.timeout",
+        "connection.connectTimeout",
+        "connection.recoverWithin",
+        "connection.quota",
+        "connection.coalesce",
+        "connection.keepAlive",
+        "connection.staleAfter",
+        "connection.echoWindow"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Transitions",
+      "expandable": true,
+      "expanded": false,
+      "items": ["transitions.power", "transitions.brightness", "transitions.color", "transitions.temperature"]
+    },
+    {
+      "type": "fieldset",
+      "title": "Discovery",
+      "expandable": true,
+      "expanded": false,
+      "items": ["multicast.interface"]
+    }
+  ]
+}
