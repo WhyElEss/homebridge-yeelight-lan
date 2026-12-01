@@ -6,9 +6,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { EventEmitter } = require('node:events');
 const hap = require('@homebridge/hap-nodejs');
 const { FakeLamp, makeLamp, sleep, log } = require('./helpers');
+const { FakePlatformAccessory } = require('./fake-accessory');
 const { LampAccessory, rememberedState, miredRange, ALERT, MOONLIGHT } = require('../lib/accessory');
 
 const { Service, Characteristic } = hap;
@@ -21,38 +21,6 @@ const api = { hap };
 const ENABLE =
   'Av8B/wEBDgImARDE8z2pY8lMD4uJbDajPu+eAghQtab7vQAAAAMI7Ig7PwjVT4kDAQEF/wEPAQTv7m6/AgSrqv5DAwEAAAABEgEE3t1dvwIEVVX+QwMEWAgYAAAAARIBBDMzM78CBACA/UMDBEB3GwAAAAESAQRswRa/AgTHcftDAwRAdxsAAAABEgEE9UkfvwIEchz9QwMEQHcbAAAAARgBBGzBFr8CBMfx+UMDBEB3GwAEBIDLpAAAAAESAQS2YAu/AgTkuPVDAwRAdxsAAAABEgEE7+7uvgIEVVXvQwMEQHcbAAAAARIBBHIcx74CBMdx6EMDBEB3GwAAAAESAQQC/5qZAf+ZvgIEAIDhQwMEQHcbAAAAARIBBM3MTL4CBAAA2kMDBEB3GwAAAAESAQTNzMy9AgQF/wAA00MDBEB3GwAAAAESAQSJiAi9AgSrKsxDAwRAdxsAAAABEgEEYQs2vQIE5DjGQwMEQHcbAAAAARIBBPVJH74CBBzHwEMDBEB3GwAAAAESAQRhC7a+AgQcx7tDAwRAdxsAAAABEgEE5DgOvwIEHEe3QwMEQHcbAAAAARIBBOmTPr8CBOS4s0MDBEB3GwAAAAESAQRbsIW/AgTkOLFDAwRAdxsAAAABEgEEOY6jvwIEjuOvQwMEQHcbAAAAARIBBI7juL8CBOQ4rwL/QwMEQAH/dxsAAAABEgEEpU+6vwIEHEeuQwMEQHcbAAAAARIBBKVPur8CBBzHrUMDBEB3GwAAAAEF/xIBBLy7u78CBFXVrUMDBEB3GwAAAAESAQSlT7q/AgQcx61DAwRAdxsAAAABGAEEvLu7vwIEVdWtQwMEQHcbAAQEgO42AAAAARIBBKVPur8CBBzHrUMDBEB3GwAAAAESAQR3d7e/AgSrKq5DAwRAdxsAAAABEgEEBluwvwIEjuOuQwMEQHcbAAAAARIBBGZmpr8CBACAsEMDBEB3GwAAAAESAQSamZm/AgQAALJDAwRAdxsAAAABEgEEzcyMvwIEAAC1QwMEAv9AdxsAAAAB9wESAQTSJ32/AgTHcbhDAwRAdxsAAAABEgEElD5pvwIEOY69QwMEQHcbAAAAARIBBDMzM78FtwIEAADEQwMEQHcbAAAAARIBBFuwBb8CBHIczEMDBEB3GwAAAAESAQQGWzC/AgTH8ddDAwRAdxsAAAABEgEEchxHvwIEjmPjQwMEQHcbAAAAARIBBLAFW78CBBzH7kMDBEB3GwAAAAESAQSwBVu/AgQcR/hDAwRAdxsAAAABEgEE7+5uvwIEq6r+QwMEQHcbAAAAARIBBO/ubr8CBKuq/kMDBOhuAwACAQsDDAEECgAAAAIEZAAAAAYCYOoIBMAnCQA=';
 const DISABLE = 'AgUBAwEBDg==';
-
-/** Just enough of Homebridge's PlatformAccessory, over a real HAP Accessory. */
-class FakePlatformAccessory extends EventEmitter {
-  constructor(displayName, uuid) {
-    super();
-    this.displayName = displayName;
-    this.UUID = uuid;
-    this.context = {};
-    this._accessory = new hap.Accessory(displayName, uuid);
-  }
-  get services() {
-    return this._accessory.services;
-  }
-  getService(type) {
-    return this._accessory.getService(type);
-  }
-  getServiceById(type, subtype) {
-    return this._accessory.getServiceById(type, subtype);
-  }
-  addService(...args) {
-    return this._accessory.addService(...args);
-  }
-  removeService(service) {
-    this._accessory.removeService(service);
-  }
-  configureController(controller) {
-    this._accessory.configureController(controller);
-  }
-  updateDisplayName(name) {
-    this.displayName = name;
-  }
-}
 
 async function build(fakeOptions, lampOptions = {}, prepare) {
   const fake = new FakeLamp(fakeOptions);
@@ -89,6 +57,17 @@ const write = (characteristic, value, context) =>
 test('the colour temperature is advertised inside the 140-500 HomeKit defines', () => {
   assert.deepEqual(miredRange('bslamp3'), { minValue: 154, maxValue: 500 });
   assert.deepEqual(miredRange('mono1'), { minValue: 154, maxValue: 370 });
+});
+
+test('a new lamp raises no characteristic warning Homebridge would log', async () => {
+  const t = await build({}, { initial: { power: true } });
+  await sleep(100);
+  // HAP's own default of 140 is clamped into the lamp's 154-500 at debug level
+  // when the range is set; only warnings above that would reach the log.
+  const ct = t.light.getCharacteristic(Characteristic.ColorTemperature);
+  assert.ok(ct.value >= 154 && ct.value <= 500);
+  assert.deepEqual(t.accessory.warnings.map((w) => w.message), []);
+  await t.done();
 });
 
 test('one accessory per lamp: the light, and two switches told apart by subtype', async () => {

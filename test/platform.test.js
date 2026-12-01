@@ -5,35 +5,8 @@ const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const hap = require('@homebridge/hap-nodejs');
 const { FakeLamp, sleep, log } = require('./helpers');
+const { FakePlatformAccessory } = require('./fake-accessory');
 const { Platform, PLUGIN_NAME, PLATFORM_NAME } = require('../lib/platform');
-
-class FakePlatformAccessory extends EventEmitter {
-  constructor(displayName, uuid) {
-    super();
-    this.displayName = displayName;
-    this.UUID = uuid;
-    this.context = {};
-    this._accessory = new hap.Accessory(displayName, uuid);
-  }
-  getService(type) {
-    return this._accessory.getService(type);
-  }
-  getServiceById(type, subtype) {
-    return this._accessory.getServiceById(type, subtype);
-  }
-  addService(...args) {
-    return this._accessory.addService(...args);
-  }
-  removeService(service) {
-    this._accessory.removeService(service);
-  }
-  configureController(controller) {
-    this._accessory.configureController(controller);
-  }
-  updateDisplayName(name) {
-    this.displayName = name;
-  }
-}
 
 function fakeApi() {
   const api = new EventEmitter();
