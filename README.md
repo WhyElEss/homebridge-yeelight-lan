@@ -4,8 +4,6 @@ A [Homebridge](https://homebridge.io) plugin that drives Yeelight lamps over the
 
 It is written around one constraint: the lamp's firmware allows **60 commands per minute on a connection** (spec, section 4) and hangs up past that. Some lamps then stay deaf until they are unplugged. Every path here is designed to stay inside that budget.
 
-Not on npm. Install it from GitHub.
-
 ## Requirements
 
 - Homebridge 2, on Node.js 24 or 26.
@@ -14,19 +12,21 @@ Not on npm. Install it from GitHub.
 
 ## Install
 
-Inside the Homebridge Docker container:
+In the Homebridge UI, open **Plugins**, search for `homebridge-yeelight-lan` and install it. Updates appear on the same page.
+
+From the command line, in the Homebridge storage directory (`/homebridge` in the Docker image):
 
 ```bash
-docker exec homebridge sh -c "cd /homebridge && npm install homebridge-yeelight-lan@github:WhyElEss/homebridge-yeelight-lan"
+npm install homebridge-yeelight-lan
 ```
 
 On a bare-metal install:
 
 ```bash
-sudo npm install -g github:WhyElEss/homebridge-yeelight-lan
+sudo npm install -g homebridge-yeelight-lan
 ```
 
-Then add the platform and restart Homebridge. To update later, run the same command again.
+Then add the platform and restart Homebridge.
 
 ## Configuration
 
