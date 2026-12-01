@@ -1,0 +1,29 @@
+name: Publish to npm
+
+# A GitHub release publishes its version to npm through trusted publishing
+# (OIDC): no token is stored anywhere. The trusted publisher on npmjs.com names
+# this file, publish.yml, and allows `npm publish`.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - name: Release tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run check
+      - run: npm publish
